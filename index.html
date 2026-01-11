@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MY DIARY Dashboard</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f9;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  /* Sidebar Navigation */
+  #sidebar {
+    width: 220px;
+    background-color: #2c3e50;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  #sidebar h2 {
+    color: #ecf0f1;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  #sidebar button {
+    background-color: #2980b9;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+  }
+  #sidebar button:hover {
+    background-color: #3498db;
+  }
+
+  /* Main Content Area */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  /* Header */
+  #header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  #header h1 {
+    margin: 0;
+    color: #34495e;
+  }
+
+  /* Content Sections */
+  #content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Diary Editor */
+  #diaryContainer {
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  #diary {
+    width: 100%;
+    height: 200px;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    resize: vertical;
+  }
+
+  /* Action Buttons */
+  #actions {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #actions button {
+    flex: 1 1 150px;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background-color: #2980b9;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+  }
+  #actions button:hover {
+    background-color: #3498db;
+  }
+
+  /* Daftar History */
+#historyList {
+  background-color: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+#historyList h3 {
+  margin-top: 0;
+}
+#historyList .history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+}
+#historyList button {
+  margin-left: 8px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+#historyList button.open {
+  background-color: #27ae60;
+  color: #fff;
+}
+#historyList button.delete {
+  background-color: #c0392b;
+  color: #fff;
+}
+
+/* Hasil Assessment */
+#hasilAssessment {
+  background-color: #dcedc8;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: none;
+}
+#hasilAssessment h2 {
+  margin-top: 0;
+  color: #33691e;
+}
+#assessmentResultsDiv {
+  margin-top: 10px;
+}
+
+/* Hasil Human Analisis */
+#humanAnalysis {
+  background-color: #fff3e0;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-top: 20px;
+  display: none;
+}
+#humanAnalysis h2 {
+  margin-top: 0;
+  color: #e67e22;
+}
+#humanAnalysis p {
+  margin: 8px 0;
+}
+
+/* Overlay Login */
+#loginOverlay {
+  position: fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  flex-direction: column;
+  padding: 20px;
+}
+#loginOverlay h2 {
+  color: #fff;
+  margin-bottom: 20px;
+}
+#loginOverlay input {
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: none;
+  margin-bottom: 15px;
+  width: 200px;
+}
+#loginOverlay button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: #2980b9;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+#loginOverlay button:hover {
+  background-color: #3498db;
+}
+</style>
+</head>
+<body>
+
+<!-- Login Overlay -->
+<div id="loginOverlay">
+  <h2>Masukkan Password untuk Akses</h2>
+  <input type="password" id="passwordInput" placeholder="Password" />
+  <button onclick="cekPassword()">Masuk</button>
+</div>
+
+<!-- Dashboard utama -->
+<div id="dashboard" style="display:none; flex:1; height:100%;">
+  <!-- Sidebar Navigation -->
+  <div id="sidebar">
+    <h2>MENU</h2>
+    <button onclick="showSection('diarySection')">Diary</button>
+    <button onclick="showSection('historySection')">History Diary</button>
+    <button onclick="showSection('assessmentSection')">Analisis</button>
+    <button onclick="showSection('humanSection')">Human</button>
+  </div>
+  <!-- Main Content -->
+  <div id="main" style="flex:1; display:flex; flex-direction:column;">
+    <div id="header">
+      <h1>MY DIARY Dashboard</h1>
+    </div>
+    <div id="content">
+      <!-- Diary Input -->
+      <div id="diarySection" class="section" style="display:block;">
+        <div id="diaryContainer">
+          <textarea id="diary" placeholder="Tulis cerita diary kamu di sini..."></textarea>
+          <div id="actions">
+            <button onclick="simpanHalaman()">Simpan</button>
+          </div>
+        </div>
+      </div>
+      <!-- History Diary -->
+      <div id="historySection" class="section" style="display:none;">
+        <div id="historyList">
+          <h3>Riwayat Cerita Disimpan:</h3>
+          <div id="listRiwayat"></div>
+        </div>
+      </div>
+      <!-- Analisis -->
+      <div id="assessmentSection" class="section" style="display:none;">
+        <div id="hasilAssessment">
+          <h2>Hasil Penilaian</h2>
+          <div id="assessmentResultsDiv"></div>
+        </div>
+      </div>
+      <!-- Human Analisis Psikologi -->
+      <div id="humanSection" class="section" style="display:none;">
+        <div id="humanAnalysis">
+          <h2>Analisis Psikologis Mendalam</h2>
+          <p>Analisis ini didasarkan pada cerita yang disimpan, menggabungkan berbagai aspek psikologi untuk memahami kondisi dan dinamika pribadi Anda secara menyeluruh.</p>
+          <div id="humanResults"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let daftarHalaman = [];
+
+  const password = "rahasia123"; // Ganti sesuai keinginan
+
+  function cekPassword() {
+    const input = document.getElementById('passwordInput').value;
+    if (input === password) {
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'flex';
+      updateRiwayat();
+    } else {
+      alert("Password salah!");
+    }
+  }
+
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.style.display = 'none';
+    });
+    document.getElementById(sectionId).style.display = 'block';
+
+    if (sectionId === 'humanSection') {
+      // Jika user buka Human, tampilkan analisis terbaru
+      if (daftarHalaman.length > 0) {
+        analisisHuman(daftarHalaman[daftarHalaman.length - 1].isi);
+      } else {
+        document.getElementById('humanResults').innerHTML = '<p>Belum ada cerita yang disimpan untuk dianalisis.</p>';
+      }
+    }
+  }
+
+  function simpanHalaman() {
+    const isi = document.getElementById('diary').value.trim();
+    if (isi === "") {
+      alert("Isi diary kosong, tidak bisa disimpan.");
+      return;
+    }
+    const timestamp = new Date().toISOString();
+    const halaman = { id: timestamp, isi: isi };
+    daftarHalaman.push(halaman);
+    updateRiwayat();
+    // Setelah simpan, halaman di kosongkan untuk tulis baru
+    document.getElementById('diary').value = "";
+    // Jika di menu human, otomatis lakukan analisis
+    if (document.querySelector('#humanSection').style.display === 'block') {
+      analisisHuman(isi);
+    }
+  }
+
+  function updateRiwayat() {
+    const container = document.getElementById('listRiwayat');
+    container.innerHTML = "";
+    daftarHalaman.forEach((halaman, index) => {
+      const divItem = document.createElement('div');
+      divItem.className = 'history-item';
+
+      const btnOpen = document.createElement('button');
+      btnOpen.className = 'open';
+      btnOpen.textContent = `Buka Cerita ${index + 1}`;
+      btnOpen.onclick = () => {
+        document.getElementById('diary').value = halaman.isi;
+        assessDiary();
+        // Jika di menu human, lakukan analisis
+        if (document.querySelector('#humanSection').style.display === 'block') {
+          analisisHuman(halaman.isi);
+        }
+      };
+
+      const btnDelete = document.createElement('button');
+      btnDelete.className = 'delete';
+      btnDelete.textContent = 'Hapus';
+      btnDelete.onclick = () => {
+        daftarHalaman.splice(index, 1);
+        updateRiwayat();
+        alert('Cerita dihapus.');
+      };
+
+      divItem.appendChild(btnOpen);
+      divItem.appendChild(btnDelete);
+      container.appendChild(divItem);
+    });
+  }
+
+  function assessDiary() {
+    const isi = document.getElementById('diary').value.toLowerCase();
+
+    const kalimat = isi.split(/[.!?]\s/).length;
+    const kata = isi.split(/\s+/).length;
+
+    let emosi = '';
+    if (isi.includes('sedih') || isi.includes('kecewa') || isi.includes('gelisah') || isi.includes('tertekan')) {
+      emosi = 'Emosi negatif, merasa sedih atau kecewa.';
+    } else if (isi.includes('bahagia') || isi.includes('senang') || isi.includes('gembira')) {
+      emosi = 'Perasaan positif dan bahagia.';
+    } else if (isi.includes('stres') || isi.includes('tekanan') || isi.includes('pusing')) {
+      emosi = 'Mengalami stres atau tekanan.';
+    } else {
+      emosi = 'Perasaan tidak terlalu jelas atau campuran.';
+    }
+
+    let tema = '';
+    if (isi.includes('karier') || isi.includes('pekerjaan') || isi.includes('profesi')) {
+      tema = 'Fokus pada bidang karier dan pekerjaan.';
+    } else if (isi.includes('keluarga') || isi.includes('orangtua') || isi.includes('pasangan')) {
+      tema = 'Fokus pada hubungan keluarga dan orang terdekat.';
+    } else if (isi.includes('mimpi') || isi.includes('harapan') || isi.includes('tujuan')) {
+      tema = 'Berbicara tentang mimpi dan harapan masa depan.';
+    } else {
+      tema = 'Cerita tentang pengalaman sehari-hari dan perasaan.';
+    }
+
+    let saran = '';
+    if (kata < 50) {
+      saran = 'Ceritakan lebih banyak pengalaman dan perasaan agar bisa dianalisis lebih baik.';
+    } else if (kalimat < 3) {
+      saran = 'Tulis lebih banyak detail tentang cerita dan perasaan.';
+    } else {
+      saran = 'Cerita cukup lengkap, terus kembangkan ekspresi dan refleksi diri.';
+    }
+
+    let bidangKarier = '';
+    if (isi.includes('kreatif') || isi.includes('desain') || isi.includes('seni') || isi.includes('menulis')) {
+      bidangKarier = 'Bidang kreatif dan seni.';
+    } else if (isi.includes('teknologi') || isi.includes('programming') || isi.includes('coding')) {
+      bidangKarier = 'Bidang teknologi dan pengembangan perangkat lunak.';
+    } else if (isi.includes('bisnis') || isi.includes('usaha') || isi.includes('manajemen')) {
+      bidangKarier = 'Bidang bisnis dan manajemen.';
+    } else {
+      bidangKarier = 'Cocok di berbagai bidang, tergantung minat dan kemampuan.';
+    }
+
+    let perbaikan = '';
+    if (isi.includes('percaya diri') || isi.includes('motivasi')) {
+      perbaikan = 'Perkuat rasa percaya diri dan motivasi diri.';
+    } else {
+      perbaikan = 'Perlu meningkatkan kepercayaan diri dan semangat.';
+    }
+
+    document.getElementById('assessmentResultsDiv').innerHTML = `
+      <p><strong>Fase Psikologi:</strong> ${emosi}</p>
+      <p><strong>Tema Utama Cerita:</strong> ${tema}</p>
+      <p><strong>Saran:</strong> ${saran}</p>
+      <p><strong>Bidang Karier Cocok:</strong> ${bidangKarier}</p>
+      <p><strong>Perbaikan yang Disarankan:</strong> ${perbaikan}</p>
+    `;
+    document.getElementById('hasilAssessment').style.display = 'block';
+  }
+
+  function analisisHuman(cerita) {
+    // Fungsi analisis psikologis mendalam berdasarkan cerita
+    // Menggunakan struktur yang bro minta, dengan penjelasan humanis dan teoritis
+    const hasil = `
+    <h3>1. Gambaran Kondisi Psikologis Umum</h3>
+    <p>Berdasarkan cerita yang disampaikan, terlihat bahwa individu menunjukkan emosi ${detectEmotion(cerita)}. Ada indikasi adanya konflik batin yang ${detectInnerConflict(cerita)}. Tingkat kestabilan mental bisa dikatakan ${detectStability(cerita)}. Mekanisme bertahan diri yang dominan adalah ${detectDefenseMechanism(cerita)}.</p>
+    <h3>2. Analisis Pola Pikir (Cognitive Pattern)</h3>
+    <p>Pola pikir yang muncul menunjukkan bahwa individu cenderung ${detectCognitiveBias(cerita)}. Keyakinan inti yang tampak adalah ${detectCoreBelief(cerita)}. Ada asumsi tersembunyi seperti ${detectHiddenAssumption(cerita)} yang memengaruhi cara memaknai pengalaman hidup.</p>
+    <h3>3. Kondisi Mental dan Emosional</h3>
+    <p>Secara mental dan emosional, individu tampaknya sedang mengalami ${detectEmotionalState(cerita)}. Ada potensi stres kronis yang ${detectChronicStress(cerita)}, serta luka emosional yang ${detectEmotionalWound(cerita)}. Ketidakstabilan emosi yang berulang terindikasi dari ${detectEmotionalInstability(cerita)}.</p>
+    <h3>4. Analisis Kepribadian dan Respons Perilaku</h3>
+    <p>Kepribadian individu menunjukkan kecenderungan untuk ${detectPersonalityTrait(cerita)}. Cara reaksi terhadap tekanan dan konflik adalah ${detectReactionToStress(cerita)}. Ada pola penolakan atau ketidakpastian yang ${detectReactionToUncertainty(cerita)}.</p>
+    <h3>5. Hubungan Sosial</h3>
+    <p>Dalam hubungan sosial, individu cenderung ${detectSocialRelationship(cerita)}. Pola komunikasi dan keterikatan dengan orang lain yang terlihat adalah ${detectInterpersonalDynamics(cerita)}.</p>
+    <h3>6. Hubungan Percintaan dan Keterikatan Emosional</h3>
+    <p>Pola relasi romantis tampak ${detectRomanticPattern(cerita)} dengan gaya keterikatan ${detectAttachmentStyle(cerita)}. Ada dinamika harapan dan ketergantungan emosional yang ${detectEmotionalDependency(cerita)}. Ketakutan kehilangan yang muncul adalah ${detectFearOfLoss(cerita)}.</p>
+    <h3>7. Akar Masalah Psikologis (Core Issue)</h3>
+    <p>Dasar dari pola-pola tersebut kemungkinan akar masalahnya adalah ${detectCoreIssue(cerita)}, yang berakar dari pengalaman masa lalu seperti ${detectPastExperience(cerita)} atau luka relasional yang belum terselesaikan.</p>
+    <h3>8. Area yang Perlu Diperbaiki dan Dikembangkan</h3>
+    <p>Aspek yang perlu diperbaiki meliputi: ${detectAreasForImprovement(cerita)}.</p>
+    <h3>9. Rekomendasi dan Saran Praktis</h3>
+    <p>Saran yang diberikan untuk pengembangan diri adalah ${generatePracticalSuggestions(cerita)}.</p>
+    `;
+    document.getElementById('humanResults').innerHTML = hasil;
+    document.getElementById('humanAnalysis').style.display = 'block';
+  }
+
+  // Dummy functions untuk deteksi (harus dikembangkan dengan logika atau AI)
+  function detectEmotion(cerita) {
+    // Contoh sederhana
+    if (cerita.includes('sedih') || cerita.includes('kecewa')) return 'emosi negatif yang dominan';
+    if (cerita.includes('bahagia') || cerita.includes('senang')) return 'emosi positif yang dominan';
+    return 'bercampur antara positif dan negatif';
+  }
+
+  function detectInnerConflict(cerita) {
+    if (cerita.includes('tengah bingung') || cerita.includes('berkecamuk')) return 'cukup tinggi';
+    return 'sedang';
+  }
+
+  function detectStability(cerita) {
+    if (cerita.includes('kacau') || cerita.includes('tak menentu')) return 'rendah';
+    return 'cukup stabil';
+  }
+
+  function detectDefenseMechanism(cerita) {
+    if (cerita.includes('menghindar') || cerita.includes('menyangkal')) return 'mekanisme pertahanan menghindar/menyangkal';
+    return 'mekanisme bertahan yang adaptif';
+  }
+
+  function detectCognitiveBias(cerita) {
+    if (cerita.includes('selalu') || cerita.includes('tidak pernah')) return 'bias generalisasi';
+    return 'pola berpikir yang realistis';
+  }
+
+  function detectCoreBelief(cerita) {
+    if (cerita.includes('saya tidak cukup baik') || cerita.includes('saya selalu gagal')) return 'keyakinan negatif tentang diri';
+    return 'keyakinan positif dan optimis';
+  }
+
+  function detectHiddenAssumption(cerita) {
+    if (cerita.includes('orang lain tidak peduli') || cerita.includes('saya sendiri') ) return 'membawa asumsi negatif tentang hubungan';
+    return 'percaya diri dan percaya orang lain';
+  }
+
+  function detectEmotionalState(cerita) {
+    if (cerita.includes('takut') || cerita.includes('cemas')) return 'kecemasan dan ketakutan';
+    if (cerita.includes('bahagia') || cerita.includes('senang')) return 'kebahagiaan dan kepuasan';
+    return 'campuran emosi';
+  }
+
+  function detectChronicStress(cerita) {
+    if (cerita.includes('stres berkepanjangan') || cerita.includes('tekanan terus-menerus')) return 'tinggi';
+    return 'sedang atau rendah';
+  }
+
+  function detectEmotionalWound(cerita) {
+    if (cerita.includes('disakiti') || cerita.includes('dikecewakan')) return 'luka emosional yang cukup dalam';
+    return 'ringan atau tidak ada luka';
+  }
+
+  function detectEmotionalInstability(cerita) {
+    if (cerita.includes('perubahan suasana hati') || cerita.includes('emosi tidak stabil')) return 'tinggi';
+    return 'cukup stabil';
+  }
+
+  function detectPersonalityTrait(cerita) {
+    if (cerita.includes('pemalu') || cerita.includes('penakut')) return 'introvert';
+    if (cerita.includes('berani') || cerita.includes('aktif')) return 'ekstrovert';
+    return 'berbagai tipe';
+  }
+
+  function detectReactionToStress(cerita) {
+    if (cerita.includes('menghindar') || cerita.includes('menutup diri')) return 'reaksi menghindar';
+    if (cerita.includes('berusaha mengatasi') || cerita.includes('berbicara') ) return 'reaksi aktif';
+    return 'bervariasi';
+  }
+
+  function detectReactionToUncertainty(cerita) {
+    if (cerita.includes('bingung') || cerita.includes('ragu')) return 'reaksi ketidakpastian';
+    return 'reaksi adaptif';
+  }
+
+  function detectSocialRelationship(cerita) {
+    if (cerita.includes('sendiri') || cerita.includes('jauh dari orang lain')) return 'kesulitan membangun hubungan';
+    return 'memiliki hubungan yang cukup baik';
+  }
+
+  function detectInterpersonalDynamics(cerita) {
+    if (cerita.includes('kesepian') || cerita.includes('penolakan')) return 'pola hubungan yang sulit';
+    return 'pola hubungan yang sehat dan terbuka';
+  }
+
+  function detectRomanticPattern(cerita) {
+    if (cerita.includes('takut kehilangan') || cerita.includes('clingy')) return 'berat sebelah dan ketergantungan';
+    return 'sehat dan saling percaya';
+  }
+
+  function detectAttachmentStyle(cerita) {
+    if (cerita.includes('takut ditinggalkan') || cerita.includes('terikat kuat')) return 'stilis attachment anxious/ambivalent';
+    if (cerita.includes('mudah melepaskan') || cerita.includes('independen')) return 'stilis attachment avoidant';
+    return 'secure';
+  }
+
+  function detectEmotionalDependency(cerita) {
+    if (cerita.includes('bergantung') || cerita.includes('takut sendiri')) return 'tinggi';
+    return 'rendah';
+  }
+
+  function detectFearOfLoss(cerita) {
+    if (cerita.includes('takut kehilangan') || cerita.includes('khawatir')) return 'tinggi';
+    return 'rendah';
+  }
+
+  function detectCoreIssue(cerita) {
+    // contoh
+    if (cerita.includes('pengalaman masa lalu') || cerita.includes('luka lama')) return 'konflik internal dan luka masa lalu';
+    return 'permasalahan yang kompleks dan berlapis';
+  }
+
+  function detectPastExperience(cerita) {
+    if (cerita.includes('masa kecil') || cerita.includes('pengalaman buruk')) return 'pengalaman trauma atau luka lama';
+    return 'pengalaman positif dan membangun';
+  }
+
+  function detectAreasForImprovement(cerita) {
+    return 'Pengembangan pola pikir positif, pengelolaan stres, memperkuat kepercayaan diri, dan membangun relasi yang sehat.';
+  }
+
+  function generatePracticalSuggestions(cerita) {
+    return 'Mulailah dengan refleksi diri secara rutin, pelajari teknik pengelolaan stres, bangun komunikasi yang jujur dan terbuka dengan orang terdekat, serta ikuti proses pengembangan pribadi secara bertahap.';
+  }
+
+</script>
+</body>
+</html>
